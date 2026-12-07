@@ -26,10 +26,10 @@ Create a **new** Cloudflare Pages project connected to the new HUSSHUSS fork rep
 | Build command | `npm run build && node ../scripts/catalogue/stage-media.mjs dist` |
 | Build output directory | `dist` (relative to `frontend`) |
 | Node.js version | `22.23.2` (`frontend/.nvmrc`; set Pages `NODE_VERSION=22.23.2` as well) |
-| Required build variable | `VITE_DEMO=0` |
+| Required build variables | `VITE_DEMO=0`; `VITE_UPDATE_REPO=<OWNER>/HUSSHUSS-V2` |
 | Dependency install | Cloudflare detects `frontend/package-lock.json`; use `npm ci` for local builds |
 
-No backend URL, API key, analytics ID, database binding or paid service is required for the core local guest workflows. Leave `VITE_UMAMI_SRC` and `VITE_UMAMI_ID` unset so the optional analytics script is not injected. Leave `VITE_MOBILE`, `VITE_CLIP_EXT`, and `APP_MEDIA_DIR` unset for the web build. Do not expose secrets as `VITE_*` variables; Vite variables are compiled into public client files.
+No backend URL, API key, analytics ID, database binding or paid service is required for the core local guest workflows. `VITE_UPDATE_REPO` is a public `owner/repository` value, not a secret; it makes the existing Settings → About → Source code link point to this fork and routes existing issue/update links to the same repository. Create HUSSHUSS-V2 as a public repository so users can access the exact corresponding source. Leave `VITE_UMAMI_SRC` and `VITE_UMAMI_ID` unset so the optional analytics script is not injected. Leave `VITE_MOBILE`, `VITE_CLIP_EXT`, and `APP_MEDIA_DIR` unset for the web build. Do not expose secrets as `VITE_*` variables; Vite variables are compiled into public client files.
 
 The extra `stage-media.mjs` step is required: it copies the permitted 180 px stills and animations from `catalogue/media` into `dist/exercise-media/`, and copies the media `NOTICE.md`. It intentionally does not use the maintainer's private, higher-resolution app media directory. The Vite config uses relative asset URLs (`base: './'`), the app uses `HashRouter`, and the manifest has relative `start_url`, `scope`, and icon paths, so a root Pages deployment needs no SPA rewrite rule.
 
@@ -47,7 +47,7 @@ On the production HTTPS site, verify in Safari: create a synthetic routine/progr
 
 ## Source and asset terms
 
-Preserve the upstream `LICENSE`, `NOTICE.md`, catalogue/media notice, copyright lines and dependency notices. The v1.4.6 media notice permits only its stated unmodified 180 px media in a qualifying noncommercial openGym fork; do not add commercial use, resize it, or use private release media in this web build. Keep the exact source corresponding to every network-served version available to users as required by AGPL-3.0, including this fork's changes and build/staging scripts. See [GNU AGPL-3.0, Section 13](https://www.gnu.org/licenses/agpl-3.0.html#section13). No source or media from the legacy HUSSHUSS app is included.
+Preserve the upstream `LICENSE`, `NOTICE.md`, catalogue/media notice, copyright lines and dependency notices. The v1.4.6 media notice permits only its stated unmodified 180 px media in a qualifying noncommercial openGym fork; do not add commercial use, resize it, or use private release media in this web build. The existing About → Source code link is the source offer: set `VITE_UPDATE_REPO` to the public HUSSHUSS-V2 repository so each deployed build points users to its corresponding source and build/staging scripts. Keep that repository public and retain the deployed commit/tag there. This supports the source availability obligation in AGPL-3.0 Section 13. See [GNU AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html#section13). No source or media from the legacy HUSSHUSS app is included.
 
 Git ignores now cover local env files (while allowing `.env.example`), Cloudflare local vars, private keys, server `data/`, and exported openGym backups. Review `git status` before any future push; never add browser records, backup exports, account data or secrets.
 
