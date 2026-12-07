@@ -1,0 +1,106 @@
+# HUSSHUSS integration on openGym
+
+Status: local, unpublished fork baseline. This document describes a compliant path for evaluating and integrating HUSSHUSS with openGym; it does not authorize copying HUSSHUSS source or personal data into this repository.
+
+## Fork baseline
+
+- Upstream: [DuarteSantos8/openGym](https://github.com/DuarteSantos8/openGym), release tag `v1.4.6`, commit `97f0c91925106f505838e22e7cdc9ce49a323deb` (verified against the release).
+- Local branch: `codex/husshuss-opengym`, based on that tag. The HUSSHUSS parent branch remains separate and unchanged.
+- This fork changes only app identity text and adds an in-app note that identifies the modified upstream and its notices. The original AGPL logo mark and attribution remain; exercise media and other upstream assets have not been modified or extracted.
+- HUSSHUSS records and the encrypted backup file in the parent workspace were not opened or used.
+
+## Rights and source boundaries
+
+openGym's application code is GNU AGPL v3.0-or-later. If this modified app is provided over a network, AGPL source-offer terms apply to users of that service. Keep the upstream `LICENSE`, `NOTICE.md`, and relevant dependency notices with every distribution. The upstream release also includes an app-store exception for certain platform terms; it is limited to the rights stated in the notice.
+
+The HUSSHUSS repository has no root `LICENSE` or other grant permitting this fork to copy its existing code or assets. Its files are therefore not treated as AGPL-compatible contributions just because they will live in an AGPL repository. Before moving any HUSSHUSS implementation into this tree, obtain documented authority from the relevant rights holder to include and license those parts under AGPL (or another reviewed compatible arrangement). If that authority is not available, the safe route is a separately maintained adapter or a clean reimplementation from documented behavior, without copying protected expression or assets. No HUSSHUSS code or asset has been copied here.
+
+Third-party terms requiring particular care:
+
+- `NOTICE.md` says exercise stills and animations are Gym visual media, outside the AGPL. Only unmodified 180 px media may remain in a genuinely non-commercial openGym fork under the stated notice; commercial use or other reuse needs a direct Gym visual licence. Keep the notice and do not extract, hotlink, resize, or use these media for AI work.
+- The notice identifies some legacy exercise text as ExerciseDB-derived MIT content, MuscleMap geometry as MIT, `lean-qr` as MIT, and `jsQR` and the barcode scanner as Apache-2.0. Preserve their license notices and provenance.
+- A local inventory of 257 frontend lockfile package entries reports normalized license metadata for 132: MIT (89), Apache-2.0 (24), MPL-2.0 (12), BSD-3-Clause (3), BSD-2-Clause (2), ISC (2); 125 entries have an unspecified or non-normalized `license` field. This is not a legal clearance: review package-level license files and native/platform transitive dependencies before redistribution. The upstream notice separately calls out Garmin's proprietary SDK for certain platform builds.
+- The openGym `CLA.md` grants the maintainer broad relicensing rights over submitted contributions. Only contribute work whose author has authority to grant those rights.
+
+References: [openGym v1.4.6 release](https://github.com/DuarteSantos8/openGym/releases/tag/v1.4.6), [LICENSE](https://github.com/DuarteSantos8/openGym/blob/v1.4.6/LICENSE), [NOTICE.md](https://github.com/DuarteSantos8/openGym/blob/v1.4.6/NOTICE.md), [GNU AGPL v3](https://www.gnu.org/licenses/agpl-3.0.html), [GNU AGPL FAQ](https://www.gnu.org/licenses/gpl-faq.html).
+
+## What exists in openGym
+
+The checked-out v1.4.6 source provides a searchable catalogue of 5,600+ exercises; routines and weekly schedules; multi-week programmes; workout logging with last-session values, warm-up and work sets, drop sets, rest-pause, timed exercises and per-exercise rests; exercise substitutions; training history; volume and estimated 1RM views; body measurements; mobile and desktop web/PWA behavior; and optional self-hosted sync. It also has local-first mobile builds and offline support. The upstream README and source remain the definitive scope reference; this list is not a claim that every feature was individually exercised in this audit.
+
+The current programme model is useful but not yet the requested multi-active-program model. A programme has weeks, workouts, schedules and progression settings; the UI's start operation says that its schedule takes over the plan, and the current programme status is singular. Preserve that behavior until a deliberate multi-program scheduling design and migration are implemented. Do not silently stack sessions or advance a user through a programme.
+
+## HUSSHUSS feature and data map
+
+| HUSSHUSS capability / data | openGym fit | Integration treatment |
+|---|---|---|
+| Strength routines, program → week → workout → exercise targets | Strong overlap with openGym routines and weekly programmes | Map stable source IDs and targets through an import adapter. Preserve week/workout identity, ordering, notes, rest, and unilateral flag. Do not overwrite the user's current plan. |
+| Workout logs and active session | Strong overlap with openGym's session/history model | Preserve source record ID, timestamps, units, completed/partial state, exercise snapshots, per-set completion, left/right reps, and substitutions. Resolve duplicate IDs explicitly. |
+| Exercise catalogue and custom exercises | Overlap, with different catalogue identifiers and content rights | Match only by explicit mapping or reviewable user selection. Keep unmatched legacy entries as preserved custom/archived records, not silently dropped. Do not copy catalogue prose, images, or videos without rights. |
+| Warm-up/cooldown completion and recovery adjustment | Partial overlap with workout and readiness tools | Keep the user's opt-in adjustment context and safeguards. Never convert readiness into mandatory training or automatic progression. |
+| IsoTeFle | Specialized module: scheduled isometric, mobility and flexibility work; sides/parts, holds, load/resistance, rounds, pauses and partial logs | Retain its dedicated workflow and records. Gradually expose it through Programs/Train and shared history/calendar, while keeping its existing runner until a feature-equivalent replacement is verified. |
+| Calisthenics Journey | Specialized skill baselines and practices, observations, practice quality and self-reported path reviews | Preserve its journal semantics. Do not turn it into readiness scoring, achievement pressure or an automatic skill prescription. |
+| Jin Gu sessions | Specialized sessions with duration/reps, sides, timed holds, partial completion, light practice and discomfort report | Keep its safety text, partial-session behavior, light-practice choice and discomfort record. Do not flatten into generic sets if that loses context. |
+| Recovery, injury-related safeguards, discomfort and readiness history | Partial overlap; semantics differ | Keep every existing safeguard as explicit data and user-controlled UX. Validate wording and behavior before consolidating. |
+| Encrypted HUSSHUSS backup | Different format and encryption envelope from openGym backup/server storage | Treat as a separate import/export format. Never rewrite the source backup. Add a user-triggered import with preview, validation, and rollback only after synthetic round-trip tests. |
+
+The existing HUSSHUSS schema already has `programId`, `programWeekId`, and `programWorkoutId` on active and completed strength sessions, plus program definitions/enrollments stored with the app data. IsoTeFle, Calisthenics Journey, Jin Gu, readiness, recovery, and workout history have separate validated records. HUSSHUSS stores its primary snapshot through IndexedDB-backed helpers and exports versioned backups, including an AES-256-GCM encrypted envelope (PBKDF2-SHA-256, 600,000 iterations). These contracts must be treated as compatibility surfaces, not replaced during a visual or navigation pass.
+
+## Storage and migration safeguards
+
+1. **No automatic access:** migration begins only after the user explicitly selects a HUSSHUSS backup and enters its passphrase. This audit did not access any personal backup or IndexedDB data.
+2. **Preflight:** validate format/version, size limits, decrypt locally, and show record/program counts and unsupported items before writing. Never transmit source records to a service.
+3. **Mapping:** retain original IDs in a `legacySource` namespace and use a deterministic ID map. Preserve timestamps, units, numeric precision, completed/partial statuses, set sides, notes, safety flags and source snapshots. Make conflicts visible.
+4. **Reversible import:** write new records through supported store/import APIs, not direct database edits. Create a restore point first; keep source records intact; offer cancel and an exportable rollback copy.
+5. **Verification:** use generated synthetic backups for format, decryption, migration, duplicate, malformed-input, interrupted-import and rollback tests. Include representative IsoTeFle holds/sides, calisthenics units, Jin Gu partial sessions and recovery flags.
+6. **Compatibility:** test old HUSSHUSS backup versions and existing openGym backups independently. Never change either backup envelope or delete a source field as a prerequisite to migration.
+
+## Run and data modes
+
+| Mode | Data and offline behavior | Trade-off |
+|---|---|---|
+| Browser guest | Stored on that browser/device; usable without an account and may work offline | No server sync; a browser guest must not be described as cross-device backup. Use the app's supported export/backup controls. |
+| Self-hosted web/API | Docker Compose stores accounts and workout state in the configured data directory and syncs signed-in clients; web client keeps offline behavior | No paid hosting is required, but the user supplies and maintains an always-on host and backups. `http://localhost` works on the host; passkeys on a phone require HTTPS on a hostname. |
+| Native mobile, local | Device-local storage with a durable app-private mirror and OS share-sheet backup | Offline and no server needed; records are not shared with desktop unless connected to a compatible server. |
+| Native mobile, paired | Phone syncs with the user's self-hosted instance and queues offline changes | Requires self-hosted API reachability; pairing uses a short-lived code. |
+
+Recommended evaluation path: start with local web/dev for interface work using synthetic data. For multi-device evaluation, use a user-managed self-hosted instance with a newly configured, empty data directory and verified backups. Do not point the API at the HUSSHUSS workspace or any existing data directory. Avoid paid cloud hosting and optional hosted services for this project. At audit time Docker was unavailable in the environment, so the Compose deployment was not launched.
+
+## Product direction
+
+Use one HUSSHUSS app shell with **Today**, **Programs**, **Train**, **History**, and **Progress** as primary destinations, plus settings. Show multiple active programs on a shared Today and calendar only after the underlying schedule supports multiple enrollments; the current openGym single-running-program behavior is not sufficient. Program-specific records remain owned by their program, while search, history and analytics can aggregate compatible exercise/session data with source labels.
+
+- **Mobile:** compact bottom navigation, one prominent next action on Today, distinct program cards, thumb-friendly logging controls, clear rest timer state, previous-session values beside current inputs, and persistent save/finish actions. Keep program-specific runners discoverable from Train.
+- **Desktop:** same information architecture with a wider calendar/history workspace and persistent contextual navigation; no separate app experience for IsoTeFle or Calisthenics Journey.
+- **Scheduling:** users choose, pause, move and skip sessions. A shared calendar may show conflicts but does not add sessions or auto-progress programs.
+- **Progression:** show recorded trends and proposed targets with explicit user control. No automatic load increases or pressure-based streak/reward mechanics.
+- **Accessibility:** semantic controls and labels, keyboard access, visible focus, reduced-motion respect, adequate contrast, large touch targets and screen-reader announcements for timers/save states.
+
+## Staged roadmap
+
+Complexity is relative to this repository and assumes no rights dispute or data loss; size ranges are engineering estimates, not commitments.
+
+| Batch | Scope and exit criteria | Complexity |
+|---|---|---|
+| 0. Rights and distribution decision | Confirm HUSSHUSS ownership/relicense authority for any code/assets; review Gym visual use if distribution scope can be commercial; set intended self-hosted/native distribution terms. No code movement until approved. | Small technically; external legal/ownership dependency |
+| 1. Fork foundation (current) | Pin upstream tag, isolated branch, light HUSSHUSS identity, preserve AGPL/NOTICE and upstream feature engines; create this integration map. No HUSSHUSS data/code imports. | Small (completed baseline) |
+| 2. Product shell and entry points | HUSSHUSS Today/Programs/Train navigation; keep existing strength, IsoTeFle, Calisthenics and Jin Gu runners reachable; responsive and accessibility pass. | Medium |
+| 3. Synthetic migration adapter | Versioned parser/preview/mapping/rollback for synthetic HUSSHUSS exports; no live personal backup. Verify encrypted formats separately and keep source IDs. | Large |
+| 4. Unified program catalog and schedule model | Multiple active enrollments with user-owned schedules and conflicts; preserve openGym existing records and old single-active behavior in a non-destructive upgrade. Custom program creation/editing only after model tests. | Large |
+| 5. Shared library and session primitives | Add common exercise metadata, compatible set/rep/load/duration/side units and substitutions; retain specialized IsoTeFle, Calisthenics and Jin Gu semantics until parity is demonstrated. | Large |
+| 6. Unified history, calendar and analytics | Cross-program session summaries and calendar with source context; calculate volume/PR/estimated 1RM only for supported comparable data. | Medium–large |
+| 7. Import pilot and resilience | User-confirmed import behind a recoverable flow; offline, backup/restore and regression validation on copies; pilot only after rights and synthetic tests pass. | Large |
+
+## Verification record and limits
+
+At the time this foundation was prepared:
+
+- Frontend production build: passed (707 modules); upstream warns about several large bundles and ineffective dynamic imports.
+- Frontend typecheck: passed.
+- Focused tests: 4 files, 274 tests passed (Programmes, Workout, and two routine-edit suites).
+- Full frontend and API suites were attempted but manually interrupted after long runs and observed failures; they are not green and need a controlled follow-up. Do not infer that the branding changes caused those failures.
+- Vite reported ready at `127.0.0.1:5175`, but the desktop browser could not load loopback (connection timeout), so rendered mobile/desktop visual verification remains outstanding.
+- Docker was not installed, so no API/container self-host smoke test was possible.
+- The upstream frontend build emits large-chunk and dynamic-import warnings; track bundle size separately from the fork branding work.
+
+Before any release or integration batch, require: all existing applicable tests; schema/restore tests for legacy IndexedDB and encrypted backups; offline read/write and timer recovery checks; mobile and desktop viewport review; screen-reader/keyboard checks; explicit verification that no existing record is lost or rewritten; dependency and asset license review; and a clean fork branch diff. No production deployment or upstream push is authorized by this work.
