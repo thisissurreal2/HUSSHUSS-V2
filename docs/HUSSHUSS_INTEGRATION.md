@@ -6,7 +6,7 @@ Status: local, unpublished fork baseline. This document describes a compliant pa
 
 - Upstream: [DuarteSantos8/openGym](https://github.com/DuarteSantos8/openGym), release tag `v1.4.6`, commit `97f0c91925106f505838e22e7cdc9ce49a323deb` (verified against the release).
 - Local branch: `codex/husshuss-opengym`, based on that tag. The HUSSHUSS parent branch remains separate and unchanged.
-- This fork changes only app identity text and adds an in-app note that identifies the modified upstream and its notices. The original AGPL logo mark and attribution remain; exercise media and other upstream assets have not been modified or extracted.
+- This fork changes only app identity text in the document title, PWA manifest, and wordmark. The original AGPL logo mark and attribution remain; exercise media and other upstream assets have not been modified or extracted. License and third-party attribution stay in the repository notices.
 - HUSSHUSS records and the encrypted backup file in the parent workspace were not opened or used.
 
 ## Rights and source boundaries
@@ -104,3 +104,37 @@ At the time this foundation was prepared:
 - The upstream frontend build emits large-chunk and dynamic-import warnings; track bundle size separately from the fork branding work.
 
 Before any release or integration batch, require: all existing applicable tests; schema/restore tests for legacy IndexedDB and encrypted backups; offline read/write and timer recovery checks; mobile and desktop viewport review; screen-reader/keyboard checks; explicit verification that no existing record is lost or rewritten; dependency and asset license review; and a clean fork branch diff. No production deployment or upstream push is authorized by this work.
+
+## Stage 2 baseline stabilization
+
+### Test and build results
+
+- Frontend production build passed after the fork identity changes: 707 modules. Vite reports large chunks (largest about 2.09 MB) and ineffective dynamic imports; these are upstream performance work, not a new regression established by this audit.
+- Frontend typecheck and `npm run check:native-localizations` passed.
+- The four core program/workout/routine-edit suites passed again: 274/274 tests.
+- A selected 10-file frontend failure cluster reported 157 passed and 36 failed. After removing the fork-only “About this fork” settings row, the settings suite reported 43 passed and 6 failed; the remaining failures are an upstream selector assertion and seasonal-theme search expectations. The added row had made five search tests fail, so it was removed to retain the native settings surface.
+- Failure clusters in the unchanged v1.4.6 files include stale generated app icons; mobile bundle checks; Safari color-mix fallback; a system-emoji source scan; seasonal lazy-theme source scans; Android asset-pack checks; API-base/nginx configuration checks; native widget source-pattern checks; and the settings assertions above. These files and tests were compared with the pinned upstream revision and are unchanged there. The four mobile bundle fixture failures have a confirmed Windows path-separator cause: the test strips `dir + '/'`, but `path.join()` returns backslash paths on Windows. No assertions were weakened and no failing tests were disabled.
+- The full frontend suite covers 962 test files. A correctly bounded Vitest run was still traversing files after more than 10 minutes and was stopped; it is incomplete, not a pass.
+- The API suite exited 1. At least five cases failed; the original complete output was truncated. Three permission cases were rerun individually and their cause is confirmed as Windows permission semantics: the `db.json` backup mode was 0666 rather than the POSIX 0600 expectation; the health probe returned 200 because chmod-created read-only mode did not prevent writes; media directory mode was 0666 rather than POSIX 0700. These are platform assumptions in upstream tests, not API behavior regressions. Two other observed cases were `OIDC_ONLY: no passkey sign-ups, no passkey sign-in for members, admins keep theirs` and `logout: the provider logout address only with OIDC_LOGOUT, and admin status`; they still need isolated reruns with complete output. API implementation files are unchanged from v1.4.6.
+- The repository has no frontend lint script. No test or assertion was removed to create a green result.
+
+### Browser and personal-use operation
+
+- Vite started successfully on `127.0.0.1:5183` with strict port binding. A fresh Chrome tab was created without touching the existing HUSSHUSS browser tab, but Chrome returned `ERR_CONNECTION_TIMED_OUT`. The isolated command shell also could not connect to that loopback listener. This environment therefore prevented rendered desktop/mobile inspection and synthetic UI flows; this is an execution-environment limit, not evidence that the app itself is broken. Manual browser verification is still required.
+- In the standard non-demo web build, the guest path is allowed when no server explicitly disables it; the frontend persists application state in browser `localStorage` under `gym_state_v1`. This supports a personal one-browser/device mode without an account or API. It is not cross-device sync and browser storage can be cleared. Use the app's existing backup/export and restore controls.
+- `VITE_DEMO=1` seeds example history and is a separate demo mode; it is not required for personal guest use. Do not use seeded examples as proof of persistence or backups.
+- The web service worker is registered only on HTTPS and precaches the application shell. Source inspection supports an HTTPS static-host guest mode with no paid API or server, but offline reopen, offline writes, restore, and iPhone Add to Home Screen were not empirically verified here. Do not treat them as release-verified. A static HTTPS host can serve the guest app; accounts, cross-device sync, and server storage require the optional API/self-host mode. No deployment was performed.
+- Docker and local TLS helper tools were unavailable, so no self-hosted API or installed-PWA offline smoke test was run.
+
+### Program model and integration boundary
+
+- Multiple active programs were not implemented. The existing seam is `frontend/src/lib/programmes.js` and `frontend/src/views/Programmes.jsx`; current state has a singular `S.programme`, and starting one program applies its schedule to global `S.week`/`S.rotation`. Replacing this now would risk established plan semantics while the baseline suite is not green.
+- Smallest compatible follow-up: add a versioned enrollment map keyed by existing programme IDs, each with its own status, week/cycle position and user-owned schedule; read legacy `S.programme` and global plan as a legacy enrollment without rewriting old history. Derive Today/calendar entries across active enrollments without mutating the global plan. Pass the selected enrollment context through `frontend/src/lib/session-start.js`; advance only that enrollment after the user completes/confirms the session. Show schedule conflicts for user choice, with no workload stacking or silent progression. Keep old backup fields round-trippable and add migration, mixed-version restore, pause/resume, history-link, sync-merge, and rollback tests before enabling writes.
+- Native integration seams: program catalog/editor (`lib/programmes.js`, `views/Programmes.jsx`); schedule/Today (`views/Plan.jsx`); session launch (`lib/session-start.js`); state and backup (`store/useStore.js` plus existing backup modules); history (`lib/history.js`); and offline shell (`public/sw.js`, `main.jsx`). These are investigation points, not changes to session engines.
+- IsoTeFle, Calisthenics Journey, Jin Gu, readiness/safety and encrypted backup remain separate HUSSHUSS contracts. Keep their existing runners/records and safeguards; later integrate through documented adapters and shared navigation/history only after the relevant rights holder confirms permission to contribute or license HUSSHUSS implementation/assets. No HUSSHUSS code, media or personal records were copied or opened.
+
+### Repository organization and next steps
+
+The openGym checkout remains a nested, untracked repository in the HUSSHUSS parent workspace. Do not stage it from the parent. Long term, keep `HUSSHUSSAPP` and a separately cloned openGym fork as sibling repositories, with independent remotes and branches; moving it should be a deliberate operation that preserves the `.git` directory and both histories. No relocation was made.
+
+Next sequence: (1) reproduce each API failure individually and capture full output on a supported environment; (2) run the browser/PWA checks in a browser that can reach the local server, using synthetic data; (3) get documented HUSSHUSS contribution/relicensing authority before code reuse; (4) implement and test the non-destructive enrollment model; then (5) add adapters for specialized training and backup import. Stage 2 stops before program-schema writes, data migration, deployment or any real-data operation.

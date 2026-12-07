@@ -1333,9 +1333,6 @@ export default function Settings({ page = null, find = null, via = null, entryKe
               subtitle={t('Download the APK from opengym.ch')} accessory="chevron"
               onClick={() => window.open('https://opengym.ch/#download', '_blank', 'noopener')} />}
       </Section>
-      <Section title="About this fork">
-        <Row icon="info" iconTint="var(--grey)" title="HUSSHUSS" subtitle="Modified openGym v1.4.6. See LICENSE and NOTICE.md for software and third-party terms." />
-      </Section>
       {/* The notes the app showed once after this update (components/WhatsNew.jsx), to read again. */}
       <Section>
         <Row icon="sparkles" iconTint="var(--orange)" title={t('What’s new in this version')} accessory="chevron"
