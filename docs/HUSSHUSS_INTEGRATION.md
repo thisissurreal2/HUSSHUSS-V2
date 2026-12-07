@@ -11,7 +11,7 @@ Status: local, unpublished fork baseline. This document describes a compliant pa
 
 ## Rights and source boundaries
 
-openGym's application code is GNU AGPL v3.0-or-later. If this modified app is provided over a network, AGPL source-offer terms apply to users of that service. Keep the upstream `LICENSE`, `NOTICE.md`, and relevant dependency notices with every distribution. The upstream release also includes an app-store exception for certain platform terms; it is limited to the rights stated in the notice.
+openGym's application code is GNU AGPL v3.0. If this modified app is provided over a network, AGPL source-offer terms apply to users of that service. Keep the upstream `LICENSE`, `NOTICE.md`, and relevant dependency notices with every distribution. The upstream release also includes an app-store exception for certain platform terms; it is limited to the rights stated in the notice.
 
 The HUSSHUSS repository has no root `LICENSE` or other grant permitting this fork to copy its existing code or assets. Its files are therefore not treated as AGPL-compatible contributions just because they will live in an AGPL repository. Before moving any HUSSHUSS implementation into this tree, obtain documented authority from the relevant rights holder to include and license those parts under AGPL (or another reviewed compatible arrangement). If that authority is not available, the safe route is a separately maintained adapter or a clean reimplementation from documented behavior, without copying protected expression or assets. No HUSSHUSS code or asset has been copied here.
 
