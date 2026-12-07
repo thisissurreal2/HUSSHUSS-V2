@@ -1,7 +1,7 @@
 {
-  "name": "HUSSHUSS · openGym fork",
+  "name": "HUSSHUSS",
   "short_name": "HUSSHUSS",
-  "description": "HUSSHUSS strength training, based on openGym",
+  "description": "Personal strength training and workout tracking.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
