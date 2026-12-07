@@ -15,6 +15,7 @@ import { useStore } from '../store/useStore.js'
 import { savePrefs } from '../lib/device-prefs-sync.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
+import { brandCopy } from '../lib/i18n-core.js'
 import { speak, hush, listVoices, voiceLabel, voiceOpts, pickedVoice, setPickedVoice, speechRateNum, speechPitchNum, setSpeechRate, setSpeechPitch, speechSupported, SPEECH_MIN, SPEECH_MAX } from '../lib/speech.js'
 import { sampleCue } from '../lib/spoken-cues.js'
 import { MOMENTS, MOMENT_COPY, STYLE_COPY, STYLE_IDS, cueStyleOf, linesFor, ownLines, setOwnLines, startOwnFrom, hasOwnLines, sampleLine, LINES_MAX, LINE_MAX } from '../lib/voice-styles.js'
@@ -34,7 +35,7 @@ const fmtX = n => `${Math.round(n * 100) / 100}×`
 
 /** Why the microphone could not be used, as a sentence. */
 export function micErrorText(e) {
-  if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) return t('The microphone is off for openGym. Allow it in your phone’s settings and try again.')
+  if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) return brandCopy(t('The microphone is off for openGym. Allow it in your phone’s settings and try again.'))
   return t('No microphone here. Pick a file instead.')
 }
 

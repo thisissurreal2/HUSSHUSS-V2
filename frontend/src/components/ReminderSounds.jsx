@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
+import { brandCopy } from '../lib/i18n-core.js'
 import { unlock, chime } from '../lib/sound.js'
 import { soundsOf } from '../lib/user-sounds.js'
 import { REST_SOUND_IDS } from '../lib/rest-sounds.js'
@@ -57,7 +58,7 @@ export function ReminderSoundSheet({ kind, close }) {
       {row('sys', t('Pick a phone sound…'), 'sys', phone, cur?.tone === 'sys' ? cur.name || null : t('Any of the sounds on your phone.'))}
       {row('none', t('Silent'), 'none', () => set({ tone: 'none' }), t('Shows up, keeps quiet.'))}
     </Section>
-    <Section title={t('openGym sounds')}>
+    <Section title={brandCopy(t('openGym sounds'))}>
       {REST_SOUND_IDS.map(id => row(id, t(TONE_LABEL[id] || id), id, () => set({ tone: id })))}
     </Section>
     {own.length > 0 && <Section title={t('Your own sounds')}>

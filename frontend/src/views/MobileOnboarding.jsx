@@ -6,6 +6,7 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { openLostAccess } from '../components/LostAccess.jsx'
 import { t } from '../lib/i18n.js'
+import { brandCopy } from '../lib/i18n-core.js'
 import BrandLogo from '../components/BrandLogo.jsx'
 import LanguageChip from '../components/LanguageChip.jsx'
 import { Button } from '../components/ui.jsx'
@@ -191,7 +192,7 @@ export default function MobileOnboarding() {
     <div className="narrow" style={wrap}>
       {head}
       {offline ? <>
-        <div className="muted" style={{ marginBottom: 34 }}>{t('openGym Offline has no internet permission. Your training stays on this phone, full stop.')}</div>
+        <div className="muted" style={{ marginBottom: 34 }}>{brandCopy(t('openGym Offline has no internet permission. Your training stays on this phone, full stop.'))}</div>
         <Button variant="primary" icon="lock" onClick={() => chooseLocalMode()}>{t('Let’s go')}</Button>
         <div className="dim small" style={{ marginTop: 26, lineHeight: 1.5 }}>
           {t('Back it up now and then in Settings, Data & backup. A file on your phone is the only copy there is.')}

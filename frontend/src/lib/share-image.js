@@ -1,7 +1,7 @@
 // How a picture leaves the app: drawn on a canvas made here, then the OS share sheet in the phone
 // apps, the browser's share sheet where it can share files, or a download. Nothing is uploaded.
 import { MOBILE, shareExportBlob, saveImageToPhotos } from './mobile.js'
-import { t } from './i18n-core.js'
+import { t, brandCopy } from './i18n-core.js'
 
 /** A canvas of the given size, its context, and a measure(text, weight, size) on it. null without canvas support. */
 export function makeCanvas(width, height, family) {
@@ -56,6 +56,6 @@ export async function saveImage(blob, name, title, toast) {
   let r
   try { r = await saveImageToPhotos(blob, name) } catch (e) { toast?.(t('Could not save the picture.')); return false }
   if (r === 'saved') { toast?.(t('Saved to Photos')); return true }
-  if (r === 'denied') { toast?.(t('openGym may not add pictures to Photos. You can allow it in the phone settings.')); return false }
+  if (r === 'denied') { toast?.(brandCopy(t('openGym may not add pictures to Photos. You can allow it in the phone settings.'))); return false }
   return shareImage(blob, name, title, toast)
 }

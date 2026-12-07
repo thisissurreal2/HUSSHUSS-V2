@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t, tn } from '../lib/i18n.js'
+import { brandCopy } from '../lib/i18n-core.js'
 import { fmtAgo, changeCount } from '../lib/format.js'
 import { passkeyLogin, passkeyError, webauthnOK } from '../lib/api.js'
 import { MOBILE, shareExport } from '../lib/mobile.js'
@@ -100,7 +101,7 @@ export function connectionView(sync, { mobile = MOBILE, online = isOnline(), off
     // server it could sign in to, so it still hears that its data stays in this browser.
     default:
       // openGym Offline (lib/build-caps.js) has nothing to connect to: no button for it.
-      if (mobile && offline) return { tone: 'quiet', icon: 'lock', action: null, line: t('openGym Offline: on this phone, and only here'), banner: null }
+      if (mobile && offline) return { tone: 'quiet', icon: 'lock', action: null, line: brandCopy(t('openGym Offline: on this phone, and only here')), banner: null }
       return mobile
         ? { tone: 'quiet', icon: 'lock', action: 'connect', line: t('On this phone only, not connected to a server'), banner: null }
         : { tone: 'quiet', icon: 'lock', action: canSignIn() ? 'signin' : null, line: t('Guest mode: your data lives only in this browser.'), banner: t('Guest mode: your data lives only in this browser.') }

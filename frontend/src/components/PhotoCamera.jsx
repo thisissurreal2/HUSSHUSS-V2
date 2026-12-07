@@ -14,6 +14,7 @@
 // here: the picture goes through the same ingest as an added photo (re-encoded, no EXIF).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { t } from '../lib/i18n.js'
+import { brandCopy } from '../lib/i18n-core.js'
 import { fmtDate, todayISO } from '../lib/format.js'
 import { containRect, captureSize, overlayOpacity, captureName } from '../lib/camera-frame.js'
 import { cameraConstraints } from '../lib/camera-capture.js'
@@ -149,7 +150,7 @@ export default function PhotoCamera({ photos = [], onUse, close }) {
           ? <div className="pc-msg">
               <Icon name="camera" />
               <p>{status === 'denied'
-                ? t('The camera is switched off for openGym. Allow it in your settings, or use the camera app instead.')
+                ? brandCopy(t('The camera is switched off for openGym. Allow it in your settings, or use the camera app instead.'))
                 : t('No live camera here (a browser only offers one on HTTPS). The camera app still works.')}</p>
               <Button variant="tinted" icon="camera" onClick={() => fileRef.current?.click()}>{t('Use the camera app')}</Button>
             </div>

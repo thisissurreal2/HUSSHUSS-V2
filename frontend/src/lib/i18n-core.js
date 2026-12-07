@@ -94,6 +94,10 @@ export function t(s, ...args) {
   return v
 }
 
+// Rebrand app-owned translated copy without changing existing locale keys. Replace only the first
+// app-name occurrence so paths, source names, licenses, and protocol identifiers remain intact.
+export const brandCopy = value => String(value).replace(/\bopenGym\b/i, 'HUSSHUSS')
+
 /* ------------------------------------------------------------------ plurals --
    English has two forms and the source strings are the keys, so a count used to be
    written `t(n === 1 ? '{0} set' : '{0} sets', n)` and every pack inherited that

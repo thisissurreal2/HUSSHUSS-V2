@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
+import { brandCopy } from '../lib/i18n-core.js'
 import { pickerChoices, keyFor, inkFor, iconChoice, pickValue, firstEmoji, EMOJI_IDEAS } from '../lib/streak-icons.js'
 import { StreakFlame, Freezes, FreezeGlyph } from './Streak.jsx'
 import Icon from './Icon.jsx'
@@ -68,8 +69,8 @@ export function StreakIconPicker ({ kind }) {
     </div>
     <div className="small muted sip-cap">{t('The colors around it follow your pick, in light and dark.')}</div>
 
-    <div className="sip-h small muted">{t('openGym icons')}</div>
-    <div className="glyph-grid sip-grid" role="radiogroup" aria-label={t('openGym icons')}>
+    <div className="sip-h small muted">{brandCopy(t('openGym icons'))}</div>
+    <div className="glyph-grid sip-grid" role="radiogroup" aria-label={brandCopy(t('openGym icons'))}>
       {pickerChoices(S, kind).map(ch => {
         const on = ch.def ? current === 'def' : current === 'icon:' + ch.v
         return <button key={ch.v} type="button" role="radio" aria-checked={on} aria-label={names[ch.v] || t('Default')}

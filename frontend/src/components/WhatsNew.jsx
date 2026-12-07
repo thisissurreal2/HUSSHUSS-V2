@@ -2,6 +2,7 @@
 // time from Settings → About.
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
+import { brandCopy } from '../lib/i18n-core.js'
 import { notesFor, latestNoted, takeWhatsNew, takeUpdateNudge } from '../lib/whats-new.js'
 import { MOBILE } from '../lib/mobile.js'
 import { DEMO } from '../lib/demo.js'
@@ -49,7 +50,7 @@ export async function lookOnStart(S, goAbout) {
     const { checkForUpdate } = await import('../lib/update.js')
     const info = await checkForUpdate()
     if (!info?.hasUpdate || !takeUpdateNudge(info.latestVersion, __APP_VERSION__)) return
-    useUI.getState().toast(t('openGym {0} is out', info.latestVersion), { action: t('Update'), onAction: goAbout, ms: 8000 })
+    useUI.getState().toast(brandCopy(t('openGym {0} is out', info.latestVersion)), { action: t('Update'), onAction: goAbout, ms: 8000 })
   } catch { /* offline: next start */ }
 }
 export const _resetLookForTests = () => { looked = false }
