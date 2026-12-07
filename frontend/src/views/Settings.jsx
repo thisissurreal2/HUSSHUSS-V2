@@ -29,6 +29,7 @@ import { REST_SOUND_IDS, restSoundOf } from '../lib/rest-sounds.js'
 import { setSlot, slotChoice, slotSound, toneFor, kindChoice, setKindSound, soundsOf, REST_KINDS } from '../lib/user-sounds.js'
 import OwnSounds from '../components/OwnSounds.jsx'
 import { confirmBackupImport } from '../components/backup-restore.js'
+import { applyLegacyHusshussPlan, hasLegacyImportSnapshot, parseLegacyHusshussFile, planLegacyHusshussImport, restoreLegacyImportSnapshot } from '../lib/legacy-husshuss-backup.js'
 import { WebDavRow } from '../components/WebDavBackup.jsx'
 import { StreakIconRows } from '../components/StreakIconPicker.jsx'
 import { StreakRuleRow, StreakExcuseRow } from '../components/StreakRule.jsx'
@@ -1292,7 +1293,14 @@ export default function Settings({ page = null, find = null, via = null, entryKe
       {/* Apple Health / Health Connect moved to Integrations (1.4.4); the way there stays here. */}
       {MOBILE && on('health') && <HealthLinkRow android={android} nav={nav} />}
       <Section title={t('Bring data in')}>
-        <Row icon="download" iconTint="var(--teal)" title={t('Import backup')} accessory="chevron" onClick={() => fileRef.current.click()} tour="data-import" />
+        <Row icon="download" iconTint="var(--teal)" title={t('Import backup')} accessory="chevron" onClick={() => menuSheet({
+          title: t('Import backup'),
+          items: [
+            { icon: 'download', label: t('openGym / HUSSHUSS V2 backup'), onClick: () => fileRef.current.click() },
+            { icon: 'download', label: t('Legacy HUSSHUSS backup'), onClick: () => useUI.getState().openSheet(close => <LegacyHusshussImport close={close} />) },
+            { icon: 'xmark', label: t('Cancel'), onClick: () => {} },
+          ],
+        })} tour="data-import" />
         <Row icon="download" iconTint="var(--teal)" title={t('Import from another app')}
           subtitle={t('Strong, Hevy, FitNotes, Liftosaur, Fitbod, StrongLifts, JEFIT and more, or body weight from Apple Health')}
           accessory="chevron" onClick={() => importRef.current.click()} tour="data-apps" />
@@ -1300,6 +1308,22 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           subtitle={t('Pull your history with a Hevy Pro API key')}
           accessory="chevron" onClick={importFromHevy} />}
       </Section>
+      {!!(S.legacyHusshussArchives || []).length && <Section title={t('Legacy archive')} footer={t('Unsupported legacy records are preserved in this file and in openGym backups.')}>
+        <Row icon="share" iconTint="var(--blue)" title={t('Export legacy archive')} accessory="chevron" onClick={() => {
+          const blob = new Blob([JSON.stringify({ format: 'husshuss-legacy-archive-export', version: 1, archives: S.legacyHusshussArchives }, null, 2)], { type: 'application/json' })
+          const name = 'husshuss-legacy-archive-' + todayISO() + '.json'
+          if (MOBILE) shareExportBlob(blob, name).catch(() => {})
+          else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000) }
+        }} />
+      </Section>}
+      {hasLegacyImportSnapshot() && <Section title={t('Legacy import recovery')} footer={t('A local snapshot was saved before the last legacy import.')}>
+        <Row icon="undo" iconTint="var(--orange)" title={t('Restore pre-import snapshot')} accessory="chevron" onClick={() => confirmSheet({
+          title: t('Restore pre-import snapshot?'),
+          message: t('This restores the data from before the legacy import and removes records added after that snapshot.'),
+          confirmText: t('Restore snapshot'), danger: true,
+          onConfirm: () => { try { restoreLegacyImportSnapshot(useStore); toast(t('Pre-import snapshot restored')) } catch (e) { toast(e?.message || t('Could not restore snapshot')) } },
+        })} />
+      </Section>}
       {hasMedia && <Section><MediaRow /></Section>}
       <Section>
         {/* The log only (components/DeleteWorkouts.jsx): routines, settings and body data stay. */}
@@ -1662,6 +1686,64 @@ export function RestSoundSheet({ close }) {
   </>
 }
 const restSoundSheet = () => useUI.getState().openSheet(close => <RestSoundSheet close={close} />)
+
+function LegacyHusshussImport({ close }) {
+  const [file, setFile] = useState(null)
+  const [passphrase, setPassphrase] = useState('')
+  const [plan, setPlan] = useState(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const S = useStore(s => s.S)
+  const inspect = async () => {
+    if (!file || busy) return
+    setBusy(true); setError(''); setPlan(null)
+    try {
+      const bundle = await parseLegacyHusshussFile(file, passphrase)
+      setPlan(planLegacyHusshussImport(bundle, S))
+    } catch (e) { setError(e?.message || t('This backup could not be read.')) }
+    finally { setBusy(false) }
+  }
+  const apply = () => {
+    if (!plan || busy) return
+    setBusy(true)
+    try {
+      applyLegacyHusshussPlan(plan, useStore)
+      useUI.getState().toast(t('Legacy backup imported'))
+      close()
+    } catch (e) { setError(e?.message || t('The import could not be saved.')) }
+    finally { setBusy(false) }
+  }
+  const summary = plan?.summary
+  return <>
+    <h3>{t('Import legacy HUSSHUSS backup')}</h3>
+    <p className="muted small">{t('This merges supported records into openGym. Your existing records are kept. Imported program sessions become routine templates; no schedule or progression is started. Encrypted backups are decrypted on this device.')}</p>
+    <label className="field-label">{t('Backup file')}</label>
+    <input type="file" accept=".json,application/json" onChange={e => { setFile(e.target.files?.[0] || null); setPlan(null); setError('') }} />
+    <TextField label={t('Passphrase (encrypted backups only)')} type="password" autoComplete="off" value={passphrase} onChange={e => setPassphrase(e.target.value)} />
+    {error && <p role="alert" className="error small">{error}</p>}
+    {summary && <>
+      <Section title={t('Import preview')}>
+        <Row title={t('Completed workouts')} value={`${summary.workouts} · ${summary.duplicateWorkouts} ${t('already present')}`} />
+        <Row title={t('Routines')} value={`${summary.routines} · ${summary.duplicateRoutines} ${t('already present')}`} />
+        {(summary.routineConflicts > 0 || summary.customExerciseConflicts > 0) && <Row title={t('Name conflicts kept separate')} value={summary.routineConflicts + summary.customExerciseConflicts} />}
+        <Row title={t('Custom exercises to preserve')} value={summary.customExercises} />
+        <Row title={t('Body measurements and weigh-ins')} value={summary.measurements} />
+        <Row title={t('Records kept in legacy archive')} value={summary.archivedRecords} />
+      </Section>
+      {summary.unmatchedExercises > 0 && <p className="muted small">{t('Exercises without one clear library match will be added as custom exercises. Review their names in the library after import.')}</p>}
+      {summary.customExercises > 0 && <details className="small" style={{ margin: '8px 0 12px' }}>
+        <summary>{t('Review custom exercise names')}</summary>
+        <ul>{plan.customEx.slice(0, 30).map(ex => <li key={ex.id}>{ex.n}</li>)}</ul>
+        {plan.customEx.length > 30 && <span className="muted">{t('And {0} more', plan.customEx.length - 30)}</span>}
+      </details>}
+    </>}
+    <div className="sheet-actions" style={{ display: 'flex', gap: 8, marginTop: 16 }}>
+      {!plan ? <Button variant="primary" disabled={!file || busy} onClick={inspect}>{busy ? t('Reading…') : t('Review backup')}</Button>
+        : <Button variant="primary" disabled={busy} onClick={apply}>{t('Merge {0} workouts', summary.workouts)}</Button>}
+      <Button onClick={close}>{t('Cancel')}</Button>
+    </div>
+  </>
+}
 
 // A sound for each kind of rest (#165, idea by @kurktchiev): the end of a rest says what comes
 // next without a look. Each kind follows the rest's sound until it is given one of its own
