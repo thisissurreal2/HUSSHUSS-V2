@@ -6,8 +6,24 @@ media/gif/
 # Runtime data — users, passkeys, per-user state, session secret
 data/
 
-# Local config
+# Local config and credentials (keep the tracked example only)
 .env
+.env.*
+!.env.example
+!**/.env.example
+.dev.vars
+.dev.vars.*
+!**/.dev.vars.example
+*.pem
+*.key
+secrets/
+
+# Private user data and exported backups
+opengym-backup-*.json
+opengym-backup-*.zip
+*.bak
+*.backup
+*.gymbackup
 
 # Build output / deps
 frontend/dist/

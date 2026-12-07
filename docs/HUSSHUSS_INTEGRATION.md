@@ -1,6 +1,8 @@
 # HUSSHUSS integration on openGym
 
-Status: local, unpublished fork baseline. This document describes a compliant path for evaluating and integrating HUSSHUSS with openGym; it does not authorize copying HUSSHUSS source or personal data into this repository.
+> **Superseded:** this is the historical Stage 2 integration audit. The current objective is a standalone openGym-based HUSSHUSS application; follow [STANDALONE_PERSONAL_USE.md](STANDALONE_PERSONAL_USE.md). The multi-application and shared-program roadmap below is retained only as history and is not current implementation scope or authorization to copy legacy code/data.
+
+Status: local, unpublished fork baseline. This document records the earlier integration exploration; it does not authorize copying HUSSHUSS source or personal data into this repository.
 
 ## Fork baseline
 
