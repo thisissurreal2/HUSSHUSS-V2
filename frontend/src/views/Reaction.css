@@ -1,0 +1,11 @@
+.reaction-block{display:flex;flex-direction:column;gap:12px}
+.reaction-block .btn{min-height:44px}
+.reaction-cue{display:grid;align-content:center;text-align:center;min-height:clamp(7rem,25svh,14rem);font-size:1.25rem;font-weight:600}
+.reaction-cue span{font-size:4rem;line-height:1;color:var(--acc-ink)}
+.reaction-pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.reaction-pads .btn{min-height:clamp(5rem,16svh,9rem);touch-action:manipulation;user-select:none;-webkit-user-select:none;font-size:1.25rem}
+@media(max-height:480px){
+  .reaction-cue{min-height:3.5rem;display:flex;justify-content:center;align-items:center;gap:12px}
+  .reaction-cue span{font-size:3rem}
+  .reaction-pads .btn{min-height:3rem}
+}

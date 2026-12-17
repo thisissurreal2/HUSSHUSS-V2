@@ -6,7 +6,7 @@ import { exOr } from '../lib/exercises.js'
 import { t, tn, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { fmtNum } from '../lib/format.js'
 import Icon from '../components/Icon.jsx'
-import { Segmented, Stepper, TextField } from '../components/ui.jsx'
+import { Row, Section, Segmented, Stepper, TextField } from '../components/ui.jsx'
 import { exercisePicker } from '../sheets.jsx'
 import { best1RM, formulaOf } from '../lib/onerm.js'
 import { lastBW, modeOf } from '../lib/history.js'
@@ -68,6 +68,9 @@ export default function Tools() {
       neck={latest('neck')} waist={latest('waist')} hips={latest('hips')} bodyFat={latest('bodyFat')} />
     <PaceCard S={S} />
     <div className="small dim tools-foot">{t('Estimates, not a lab. Good for planning, not for arguing.')}</div>
+    <Section>
+      <Row icon="bolt" title={t('Reaction')} subtitle={t('Visual choice')} accessory="chevron" onClick={() => nav('/tools/reaction')} />
+    </Section>
   </>
 }
 

@@ -18,7 +18,10 @@ export async function confirmBackupImport(read, { onDone } = {}) {
       const { storeBackupMedia } = await import('../lib/backup-media.js')
       await storeBackupMedia(read.files, { limits: limitsFrom(useStore.getState().config) })
     }
-    importBackup(read.state, { mergeWith })
+    if (importBackup(read.state, { mergeWith }) === false) {
+      toast(t('Cannot merge these assessment histories. Keep both backups.'))
+      return
+    }
     // The photos it brought are pending here and maybe gone from the server (a reset): sent now,
     // not after the ten-minute dedupe of the run before the reset.
     if (read.files.length) syncMedia({ force: true })

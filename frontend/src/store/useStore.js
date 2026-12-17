@@ -9,6 +9,7 @@ import { DEMO, DEMO_SEEDED } from '../lib/demo.js'
 import { rememberDefaultLang } from '../lib/default-lang.js'
 import { guestAllowed } from '../lib/guest.js'
 import { stateJson } from '../lib/state-json.js'
+import { assessments, LIMIT, mergeAssessments } from '../lib/assessment-history.js'
 import { MOBILE, initReminderSync, nativeLoad, nativeSave, onAppActive, readJsonFile, syncReminder, writeAutoBackup, writeJsonFile } from '../lib/mobile.js'
 import { initHealthSync, syncHealth, readHealth } from '../lib/health-sync.js'
 import { refillIfComplete } from '../lib/rotation.js'
@@ -718,7 +719,7 @@ export const useStore = create((set, get) => {
     if (hasData(S)) keepAside(S, t('This device, before signing in'), staleUid).catch(() => {})
     return true
   }
-  const persist = (S, push = true, stamp = true) => {
+  const persist = (S, push = true, stamp = true, requireLocal = false) => {
     if (sandbox) { set({ S }); return }
     if (refuseStale(S)) return
     const { base, owed } = metaOf()   // the copy being replaced; the new one stands where it stood
@@ -736,12 +737,13 @@ export const useStore = create((set, get) => {
     // nothing. The copy is kept in memory either way and marked as owed to the server, so a
     // signed-in device still gets it there; and it is said out loud once, because a change that
     // is not on the device is the one thing the screen cannot show on its own.
-    let saved = true
+    let saved = true, wroteProfile = false
     try {
       // The marker goes first: a tab that loads the copy in between gets an older base than the
       // copy's, which costs one merge at worst — never a newer one, which would lose data.
       saveMarker(base)
       localStorage.setItem(KEY, stateJson(S))
+      wroteProfile = true
       localStorage.setItem(WID_OWNER_KEY, seenOwner || '')
       const wid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
       localStorage.setItem(WID_KEY, wid)
@@ -750,6 +752,9 @@ export const useStore = create((set, get) => {
       toldNoRoom = false
       if (storeLag) { storeLag = false; saveMarker(base) }   // the saved copy is this one again
     } catch (e) {
+      // Optional assessments can be retried from the result screen. Don't
+      // publish a failed write in memory or mark the guest profile dirty.
+      if (requireLocal && !wroteProfile) return false
       saved = false
       storeLag = true
       try { localStorage.removeItem(SYNC_KEY) } catch { /* nothing to take back */ }
@@ -780,6 +785,7 @@ export const useStore = create((set, get) => {
       clearTimeout(pushTm)
       pushTm = setTimeout(() => get().pushState(), 1500)
     }
+    return wroteProfile
   }
   // Boot's last step: from here on changes push, and one made during boot goes now.
   const finishBoot = (extra = {}) => {
@@ -889,6 +895,15 @@ export const useStore = create((set, get) => {
     // against the copy it holds, exactly as it would for that app (api/sync-stamps.js).
     const legacy = readLegacy()
     const body = { state: S, stamped: !(legacy && legacy.owner === get().user?.id) }
+    // A guest may later sign in or import a local backup. No assessment sync.
+    if (S.assessments !== undefined || S.edited?.assessments !== undefined) {
+      body.state = { ...S }
+      delete body.state.assessments
+      if (S.edited) {
+        body.state.edited = { ...S.edited }
+        delete body.state.edited.assessments
+      }
+    }
     if (asReplace != null) { body.baseRev = asReplace.rev; if (asReplace.wid) body.baseWid = asReplace.wid }
     else if (!force && base) { body.baseRev = base.rev; if (base.wid) body.baseWid = base.wid }
     try {
@@ -1601,6 +1616,26 @@ export const useStore = create((set, get) => {
     saveNow() {
       return MOBILE ? nativePersist(true) : Promise.resolve()
     },
+    // Only the local guest can append a completed block or explicitly clear
+    // the collection. Refuse a stale tab rather than overwriting newer data.
+    recordAssessment(result) {
+      const { S, ready, user, isGuest } = get()
+      if (!ready || DEMO || user || sandbox || handedOver || seenOwner || S.active) return 'blocked'
+      try {
+        if (!isGuest() || !savedIsMine() || readWid() !== seenWid) return 'blocked'
+      } catch { return 'blocked' }
+      const rows = assessments(S.assessments)
+      if (!rows) return 'unsupported'
+      if (result !== null) {
+        if (rows.some(r => r.id === result.id)) return 'saved'
+        if (rows.length >= LIMIT) return 'full'
+      } else if (!rows.length) return 'saved'
+      const field = { version: 1, rows: result === null ? [] : [{ ...result }, ...rows] }
+      if (!assessments(field)) return 'unsupported'
+      const now = Math.max(Date.now(), highestStamp(S) + 1)
+      const next = { ...S, assessments: field, _ts: now, edited: { ...S.edited, assessments: now } }
+      return persist(next, false, true, true) ? 'saved' : 'storage'
+    },
     update(mut, push = true) {
       const prev = get().S
       // Under test, every change proves it left the previous state as it was: the draft shares
@@ -1742,6 +1777,11 @@ export const useStore = create((set, get) => {
       // No account: "Merge them in" joins this copy's own entries into the backup's.
       if (mergeWith?.device && !uid) {
         const merged = keepReset(cur, Object.assign(clone(DEF), mergeStates(next, cur, { prefer: 'a' })))
+        if (cur.assessments !== undefined || next.assessments !== undefined) {
+          const history = mergeAssessments(next.assessments, cur.assessments)
+          if (!history) return false
+          merged.assessments = history
+        }
         stampRestore(merged, [cur, next], now)
         merged._ts = now
         merged.active = carryActive({ unit: next.unit, active: running }, merged)
