@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { t } from '../lib/i18n.js'
-import { brandCopy } from '../lib/i18n-core.js'
+import { brandCopy } from '../lib/i18n-core.ts'
 import { backupFolder, chooseBackupFolder, resetBackupFolder, onBackupFolderChange } from '../lib/mobile.js'
 import { useUI } from '../store/useUI.js'
 import { Row } from './ui.jsx'

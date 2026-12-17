@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
-import { brandCopy } from '../lib/i18n-core.js'
+import { brandCopy } from '../lib/i18n-core.ts'
 import { pendingSteps, markStepSeen } from '../lib/onboarding-perms.js'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'

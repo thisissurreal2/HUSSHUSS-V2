@@ -20,6 +20,8 @@ The gap check used to force pauses during feedback after the response. Local aut
 
 ## Local checks
 
+The integrated web 1.4.7 build passed 1,438 selected tests in 71 files. Isolated WebKit and Edge touch sessions each finished 12 correct responses with zero pauses and restored history after reload. The controlled 300 ms delay tests event handling only. The last tap can also generate a click over the newly mounted retry button, so the view consumes that click while preserving fresh taps and keyboard activation.
+
 On 17 December 2026, 808 tests passed in 33 selected files on Node 26.13.1. Typecheck, native localization and the guest production build passed. The generated service worker includes the Reaction JS and CSS. Existing React test scheduling, Node storage and Vite bundle warnings remain. This run did not cover the full suite or the Pages Node 22.23.2 runtime.
 
 Run the [baseline checks](HUMAN_PERFORMANCE_PHASE_0.md#verified-baseline) and these additional tests from `frontend`.

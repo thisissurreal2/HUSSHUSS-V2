@@ -4,7 +4,7 @@ import { useStore, DEF } from './useStore.js'
 import { exportBackupZip, readBackupFile } from '../lib/backup-media.js'
 import { LIMIT, TRIALS } from '../lib/assessment-history.js'
 import { summarize } from '../lib/visual-choice.js'
-import { mergeStates } from '../lib/sync-merge.js'
+import { mergeStates } from '../lib/sync-merge.ts'
 import { api } from '../lib/api.js'
 
 vi.mock('../lib/api.js', () => ({ api: vi.fn(async () => ({})), setRemoteAuth: vi.fn() }))

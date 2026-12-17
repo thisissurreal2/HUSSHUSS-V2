@@ -1,6 +1,16 @@
 # HUSSHUSS personal web app
 
-This fork is the standalone openGym application with HUSSHUSS identity text. It does not include or merge the legacy HUSSHUSS application. Keep the native openGym interface and features intact. The earlier multi-application integration roadmap is superseded; this runbook describes the current product and deployment path.
+HUSSHUSS V2 is a standalone personal web fork of openGym. It has its own presentation and Reaction assessment. No legacy training engine, profile or database is imported.
+
+## December web update
+
+The [upstream 1.4.7 release](https://github.com/DuarteSantos8/openGym/releases/tag/v1.4.7) is pinned to `30ae44c570373143a8c774d5ed0b056cc6c71c7b`. See the [upstream changelog](../CHANGELOG.md) for all platforms. Version 1.4.6.1 was watch-only. This integration covers the frontend, catalogue, associated source and build tools and the revised upstream notice. Android, iOS binaries, watches, server and MCP releases are outside the Pages build.
+
+- In exercise settings, choose training-max rules such as 5/3/1 per lift. Existing routines keep their current rules. Percentage back-off sets, selected failure sets and rep holds are optional.
+- On the plan, schedule several routines on a date. Add missed workouts from a past date. Add routine notes and choose which deviations to keep at workout finish.
+- In Stats, pin up to eight key lifts, arrange sections and review the estimated 1RM range. Rest-pause and cluster estimates use the appropriate sub-set.
+- Share an all-sets picture. Progress photos gain an alignment overlay and timer. The catalogue and language updates include Hebrew, Finnish, Catalan and Japanese exercise details.
+- The build excludes missing CSS facade files from service-worker precaching. The fork retains guest mode, its own branding, reaction summaries and backup handling. Christmas screens are excluded. No hosting or subscription change is needed.
 
 ## Local development
 
@@ -33,9 +43,9 @@ No backend URL, API key, analytics ID, database binding or paid service is requi
 
 The extra `stage-media.mjs` step is required: it copies the permitted 180 px stills and animations from `catalogue/media` into `dist/exercise-media/`, and copies the media `NOTICE.md`. It intentionally does not use the maintainer's private, higher-resolution app media directory. The Vite config uses relative asset URLs (`base: './'`), the app uses `HashRouter`, and the manifest has relative `start_url`, `scope`, and icon paths, so a root Pages deployment needs no SPA rewrite rule.
 
-The verified production tree, after the media staging step, contains **13,356 files** (including 13,109 exercise-media files) and is about **244 MB total**. Its largest file is **2,091,233 bytes** (about 2.0 MiB). This is below Cloudflare Pages Free's current limits of 20,000 files and 25 MiB per individual asset. Recheck the generated tree after changes to the catalogue or build output. See [Cloudflare Pages limits](https://developers.cloudflare.com/pages/platform/limits/) and [build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/).
+The verified production tree, after the media staging step, contains **13,363 files** (including 13,109 exercise-media files) and is about **254 MB total**. Its largest file is **2,361,453 bytes** (about 2.3 MiB). This is below Cloudflare Pages Free's current limits of 20,000 files and 25 MiB per individual asset. Recheck the generated tree after changes to the catalogue or build output. See [Cloudflare Pages limits](https://developers.cloudflare.com/pages/platform/limits/) and [build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/).
 
-The previous openGym `pages.yml` GitHub Actions workflow deployed a **seeded demo** to GitHub Pages on pushes to `main`. It is removed from this fork so a GitHub push cannot publish demo data or a second site. Cloudflare deployment must be deliberately configured and approved. This repo change does not connect accounts, push code, or deploy a site.
+Production uses the GitHub branch `codex/husshuss-opengym` on `thisissurreal2/HUSSHUSS-V2` and [the existing Pages site](https://husshuss-v2.pages.dev/). An approved push there triggers the connected build. The upstream seeded GitHub Pages demo workflow stays removed.
 
 ## iPhone PWA and data continuity
 
@@ -47,7 +57,7 @@ On the production HTTPS site, verify in Safari: create a synthetic routine/progr
 
 ## Source and asset terms
 
-Preserve the upstream `LICENSE`, `NOTICE.md`, catalogue/media notice, copyright lines and dependency notices. The v1.4.6 media notice permits only its stated unmodified 180 px media in a qualifying noncommercial openGym fork; do not add commercial use, resize it, or use private release media in this web build. The existing About → Source code link is the source offer: set `VITE_UPDATE_REPO` to the public HUSSHUSS-V2 repository so each deployed build points users to its corresponding source and build/staging scripts. Keep that repository public and retain the deployed commit/tag there. This supports the source availability obligation in AGPL-3.0 Section 13. See [GNU AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html#section13). No source or media from the legacy HUSSHUSS app is included.
+Preserve upstream [LICENSE](../LICENSE), [NOTICE.md](../NOTICE.md), media and dependency notices. The [media conditions](../catalogue/media/NOTICE.md) remain unchanged for this noncommercial web fork. Keep the public source link and matching commits, including build and staging scripts. The mobile store exception in the upstream notice excludes forks. See [branding](BRANDING.md) for the separately authorized legacy icons.
 
 Git ignores now cover local env files (while allowing `.env.example`), Cloudflare local vars, private keys, server `data/`, and exported openGym backups. Review `git status` before any future push; never add browser records, backup exports, account data or secrets.
 

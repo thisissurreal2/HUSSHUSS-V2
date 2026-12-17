@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { brandCopy } from './i18n-core.js'
+import { brandCopy } from './i18n-core.ts'
 
 describe('brandCopy', () => {
   it('rebrands app copy while leaving a following data path intact', () => {

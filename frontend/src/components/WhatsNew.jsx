@@ -2,7 +2,7 @@
 // time from Settings → About.
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
-import { brandCopy } from '../lib/i18n-core.js'
+import { brandCopy } from '../lib/i18n-core.ts'
 import { notesFor, latestNoted, takeWhatsNew, takeUpdateNudge } from '../lib/whats-new.js'
 import { MOBILE } from '../lib/mobile.js'
 import { DEMO } from '../lib/demo.js'

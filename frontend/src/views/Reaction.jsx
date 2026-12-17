@@ -8,7 +8,7 @@ import { Button, Row, Section, Segmented } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
 import { confirmSheet } from '../sheets.jsx'
 import { t } from '../lib/i18n.js'
-import { fmtDate } from '../lib/format.js'
+import { fmtDate } from '../lib/format.ts'
 import { DEMO } from '../lib/demo.js'
 import { assessments, LIMIT, previousAssessment, TRIALS } from '../lib/assessment-history.js'
 import { choiceBlock } from '../lib/visual-choice.js'
@@ -135,6 +135,18 @@ export default function Reaction() {
   const [input, setInput] = useState(null)
   const [result, setResult] = useState(null)
   const [status, setStatus] = useState('')
+  // A response is recorded on pointerdown. On touch screens the compatibility
+  // click may land on a new control (Start, Resume, Try again) where the pad
+  // just disappeared. Only consume the rest of the same physical gesture.
+  const padDown = useRef(false)
+  const captureDown = e => { padDown.current = !!e.target.closest('.reaction-pads') }
+  const captureClick = e => {
+    if (padDown.current && e.detail > 0) {
+      e.preventDefault()
+      e.stopPropagation()
+    }
+    padDown.current = false
+  }
   const done = () => nav('/tools')
   const reset = () => { setResult(null); setStatus(''); setInput(null); setStep('setup') }
   const save = useCallback(r => setStatus(useStore.getState().recordAssessment(r)), [])
@@ -160,7 +172,7 @@ export default function Reaction() {
         <div className="sub">{t('Visual choice')} · {step === 'setup' ? t('Prototype') : mode === 'practice' ? t('Practice') : t('Assessment')}</div>
       </div>
     </div>
-    <section className="card tools-card reaction-block">
+    <section className="card tools-card reaction-block" onPointerDownCapture={captureDown} onClickCapture={captureClick}>
       {blocked ? <div role="status">{t('Finish your workout or timer before starting reaction trials.')}</div> : <>
         {step === 'setup' && <>
           {canSave ? <Segmented of={t('Mode')} value={mode} onChange={setMode}

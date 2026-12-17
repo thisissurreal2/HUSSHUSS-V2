@@ -1,4 +1,4 @@
-import { isoOf, uid } from './format.js'
+import { isoOf, uid } from './format.ts'
 import { CHOICE, DEADLINE, TRIALS } from './assessment-history.js'
 
 export const FRAME_LIMIT = 100

@@ -83,6 +83,20 @@ it('keeps a complete touch practice in memory', () => {
   expect(saved()).toBe(before)
 })
 
+it('does not let the final touch click through a disappearing pad into the review buttons', () => {
+  complete(touch)
+  const retry = label('Try again')
+  const clickAtFinger = () => retry.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
+  act(() => { clickAtFinger() })
+  expect(host.textContent).toContain('12 of 12 correct')
+  act(() => {
+    retry.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
+    clickAtFinger()
+  })
+  expect(label('Try one cue')).toBeTruthy()
+  expect(JSON.parse(saved()).assessments.rows).toHaveLength(1)
+})
+
 it('pauses on focus loss, ignores held keys, exits without a write and blocks concurrent timing', () => {
   const before = saved()
   click('Try one cue')
