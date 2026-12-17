@@ -1,4 +1,5 @@
 import TrainerNotice from '../components/TrainerNotice.jsx'
+import BrandLogo, { Badge } from '../components/BrandLogo.jsx'
 import { lookOnStart } from '../components/WhatsNew.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -152,15 +153,19 @@ export default function Home() {
   const doneRows = !S.active && !splitDay && doneToday && loggedToday.length > 1
     ? [...loggedToday].sort((a, b) => (a.start || 0) - (b.start || 0)) : null
 
-  return <div className="narrow">
-    <div className="hdr">
+  return <div className="narrow hh-home">
+    <div className="hdr hh-masthead">
       <SeasonDeco spot="header-bats" />
-      <div><h1>{user ? t('Hi {0}', user.name) : 'HUSSHUSS'}</h1><div className="sub">{today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}</div></div>
+      <Badge />
+      <div className="hh-heading">
+        <h1>{user ? t('Hi {0}', user.name) : <BrandLogo size={30} badge={false} />}</h1>
+        <div className="sub">{today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+      </div>
       <button className="iconbtn" data-tour="settings-gear" onClick={() => nav('/settings')} aria-label={trouble ? t('Settings') + ', ' + t('Connection problem') : t('Settings')}><Icon name="gear" />{trouble && <span className="tab-dot" aria-hidden="true" />}</button>
     </div>
     <TrainerNotice />
 
-    <div className="card">
+    <div className="card hh-schedule">
       {/* A running programme (lib/programmes.js) wrote this week's plan: where it stands, one tap from its screen. */}
       {progChip && <button type="button" className="chip ichip prog-chip" onClick={() => nav('/plan/programmes')}><Icon name="calendar" /><span>{progChip}</span></button>}
       {/* A coach week runs by order, not by weekday, so its progress row stands in for the
@@ -172,7 +177,7 @@ export default function Home() {
       </div>) : <>
         <div className="row between" style={{ marginBottom: 8 }}>
           <button className="iconbtn" style={{ width: 30, height: 30, fontSize: 'var(--fs-subhead)' }} onClick={() => setWeekOffset(w => w - 1)} aria-label={t('Previous week')}><Icon name="chevronLeft" /></button>
-          <div className="small muted" style={{ fontWeight: 500 }}>{wkLabel}</div>
+          <div className="hh-week-label">{wkLabel}</div>
           <button className="iconbtn" style={{ width: 30, height: 30, fontSize: 'var(--fs-subhead)' }} onClick={() => setWeekOffset(w => w + 1)} aria-label={t('Next week')}><Icon name="chevronRight" /></button>
         </div>
         <div className="week">{strip}</div>
@@ -246,9 +251,6 @@ export default function Home() {
       </div>}
       <SeasonDeco spot="home-hero" />
     </div>
-
-    {/* Christmas (lib/seasonal.js): the advent calendar's card, 1 to 24 December, from the theme's chunk. */}
-    <SeasonDeco spot="home-advent" />
 
     {/* December and January: the year in openGym is ready (lib/wrapped.js homeCardYear). */}
     {on('motivation') && <WrappedHomeCard S={S} />}

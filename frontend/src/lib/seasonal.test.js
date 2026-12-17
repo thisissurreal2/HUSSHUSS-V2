@@ -131,30 +131,31 @@ describe('the Christmas window', () => {
     }
   })
 
-  it('takes over from Halloween with nothing in between, and the two never overlap', () => {
+  it('keeps the historical windows separate but leaves December undecorated', () => {
     for (let m = 1; m <= 12; m++) for (const d of [1, 15, 28]) {
       const on = THEMES.filter(th => inSeason(th, local(2026, m, d)))
       expect(on.length, `${m}/${d}`).toBeLessThanOrEqual(1)
     }
     expect(activeSeason({}, local(2026, 10, 31, 23, 59))).toBe('halloween')
     expect(activeSeason({}, local(2026, 11, 15))).toBe(null)
-    expect(activeSeason({}, local(2026, 12, 1, 0, 0))).toBe('christmas')
+    expect(activeSeason({}, local(2026, 12, 1, 0, 0))).toBe(null)
     expect(activeSeason({}, local(2027, 1, 1, 0, 0))).toBe(null)
   })
 
-  it('Auto, On and Off, and the festive colours only when chosen', () => {
+  it('ignores Christmas Auto, On and Off, including previously saved colour overrides', () => {
     const dec = local(2026, 12, 5), jul = local(2027, 7, 4)
-    expect(themeOn({}, 'christmas', dec)).toBe(true)
+    expect(themeOn({}, 'christmas', dec)).toBe(false)
+    expect(themeOn({ seasonal: { christmas: 'on' } }, 'christmas', dec)).toBe(false)
     expect(themeOn({ seasonal: { christmas: 'off' } }, 'christmas', dec)).toBe(false)
     expect(activeSeason({ seasonal: { christmas: 'off' } }, dec)).toBe(null)
     // hidden outside December every year: On cannot bring it back in July (v1.4.5)
     expect(themeOn({ seasonal: { christmas: 'on' } }, 'christmas', jul)).toBe(false)
     expect(seasonAccent({}, dec)).toBe(null)
-    expect(seasonAccent({ seasonal: { christmasColors: true } }, dec)).toBe('red')
+    expect(seasonAccent({ seasonal: { christmasColors: true } }, dec)).toBe(null)
     expect(seasonAccent({ seasonal: { christmasColors: true } }, jul)).toBe(null)
     // Halloween's colours chosen in October do not leak into December
     expect(seasonAccent({ seasonal: { halloweenColors: true } }, dec)).toBe(null)
-    expect(seasonInWorkout({}, dec)).toBe(true)
+    expect(seasonInWorkout({}, dec)).toBe(false)
     expect(seasonInWorkout({ seasonal: { christmasWorkout: false } }, dec)).toBe(false)
   })
 

@@ -6,7 +6,9 @@ Open **Stats → More → Tools → Reaction**. The visual choice prototype is o
 
 Choose Practice or Assessment and match one unscored left arrow to establish the input. Use the same input throughout. The fixed visual choice protocol v1 shuffles six left and six right cues. Each follows a random 800–1,999 ms wait. Choose the matching physical button or arrow key within 2 seconds. Feedback lasts about 550 ms.
 
-The monotonic clock starts just after the cue DOM update in an animation frame. First responses before the cue, incorrect choices and timeouts reduce accuracy. Focus loss, hiding, an input change, a pause or a frame gap over 100 ms interrupts timing. Resume repeats the interrupted trial. Only correct responses contribute to the median. The interquartile range needs at least four. App timings include display and input latency and have no external calibration.
+The monotonic clock starts just after the cue DOM update in an animation frame. First responses before the cue, incorrect choices and timeouts reduce accuracy. Focus loss, hiding, changing input or pausing interrupts timing. A frame gap over 100 ms while drawing or responding to a cue invalidates it. Resume repeats that trial. Only correct responses contribute to the median. The interquartile range needs at least four. App timings include display and input latency and have no external calibration.
+
+The gap check used to force pauses during feedback after the response. Local automated WebKit testing reproduced 103–133 ms gaps during that interval. A delayed feedback frame now leaves the completed score unchanged. Before cue onset, a stalled wait is discarded, counted as interrupted and randomized again, up to twice before pausing. Tests cover the 100 ms cutoff, the full new wait, feedback stalls and correct-response scoring. Desktop WebKit emulation does not establish frequency on iPhone hardware.
 
 ## Profile and recovery
 

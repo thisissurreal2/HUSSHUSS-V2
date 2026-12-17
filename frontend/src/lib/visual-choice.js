@@ -33,17 +33,21 @@ export function summarize(trials, invalid, mode, input, device, date = new Date(
 // Only transitions repaint. Raw timings and the planned sides die with the block.
 export function choiceBlock({ mode, input, device, paint, finish, now = () => performance.now(), random = Math.random }) {
   const sides = plan(random), trials = []
-  let phase = 'idle', last, start, delay, invalid = 0
+  let phase = 'idle', last, start, delay, invalid = 0, restarts = 0
   function show(next, outcome) {
     phase = next
     paint({ phase, number: trials.length + (phase === 'gap' ? 0 : 1),
       side: phase === 'cue' ? sides[trials.length] : null, outcome })
   }
-  function resume() {
-    if (phase !== 'idle' && phase !== 'paused' && phase !== 'gap') return
+  function wait() {
     delay = 800 + Math.floor(random() * 1200)
     start = last = now()
     show('wait')
+  }
+  function resume() {
+    if (phase !== 'idle' && phase !== 'paused' && phase !== 'gap') return
+    restarts = 0
+    wait()
   }
   function pause() {
     if (phase === 'paused' || phase === 'done') return
@@ -63,7 +67,19 @@ export function choiceBlock({ mode, input, device, paint, finish, now = () => pe
   function frame() {
     if (phase === 'paused' || phase === 'done') return
     const time = now()
-    if (time - last > FRAME_LIMIT) return pause()
+    if (time - last > FRAME_LIMIT) {
+      // No clock is running during feedback. Require a fresh frame before
+      // starting the next wait, without interrupting an already scored trial.
+      if (phase === 'gap') { last = time; return }
+      // Before onset we can discard the entire wait without exposing a cue.
+      // Bound retries on persistently slow devices. Never rescue a visible cue.
+      if (phase === 'wait' && restarts < 2) {
+        invalid++
+        restarts++
+        return wait()
+      }
+      return pause()
+    }
     last = time
     if (phase === 'gap' && time - start >= GAP) resume()
     else if (phase === 'wait' && time - start >= delay) {

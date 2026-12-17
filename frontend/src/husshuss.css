@@ -1,0 +1,109 @@
+/* HUSSHUSS web identity. Keep upstream accent choices, status colours, font
+   scaling, seasonal overlays and all the original layout breakpoints. */
+:root {
+  --bg:#0c0e16;
+  --bg-el:#111520;
+  --surface:#191f2e;
+  --surface-2:#242d41;
+  --surface-3:#343f57;
+  --surface-raised:#293348;
+  --label:#f6f7fc;
+  --label-2:#b2bdd2;
+  --label-dim:var(--label-2);
+  --sep-op:#303a50;
+  --sep:rgba(176,197,234,.23);
+  --hh-sun:#ffda53;
+  --r-sm:7px; --r:10px; --r-lg:14px; --r-card:18px;
+  --hh-display:"Arial Black","Avenir Next",system-ui,sans-serif;
+}
+:root[data-theme="light"] {
+  --bg:#edf1f8;
+  --bg-el:#f8faff;
+  --surface:#fff;
+  --surface-2:#edf1f9;
+  --surface-3:#dfe6f1;
+  --surface-raised:#fff;
+  --label:#10182b;
+  --label-2:#4b5b74;
+  --sep-op:#d8dfec;
+  --sep:rgba(26,44,71,.18);
+  --hh-sun:#865600;
+}
+
+/* A two-part racing wordmark. Keep the icon square even when text grows. */
+.brand-lockup{
+  display:inline-flex;align-items:center;gap:.45em;line-height:1.06;
+  max-width:100%;vertical-align:middle;unicode-bidi:isolate;white-space:nowrap;
+}
+.hh-badge{width:1.58em;height:1.58em;flex:none;border-radius:27%;object-fit:cover}
+.hh-word{
+  display:inline-block;font:1000 min(1em,7.4vw)/1 var(--hh-display);
+  letter-spacing:-.065em;transform:skew(-11deg);color:var(--label);
+}
+.hh-word span{color:var(--hh-sun)}
+.hh-login{margin:0 0 14px}
+.hh-login .brand-lockup{flex-direction:column;gap:20px}
+.hh-login .hh-word{font-size:min(1em,10vw)}
+.hh-login .hh-badge{width:2.7em;height:2.7em}
+.hh-masthead{align-items:center}
+.hh-heading{flex:1}
+.hh-heading h1{line-height:1}
+.hh-masthead .hh-badge{width:min(54px,13vw);height:auto}
+.hh-masthead .sub{font-size:.84rem;font-weight:500}
+.hh-masthead .iconbtn{background:var(--surface-2);border-radius:13px}
+
+/* Shared title and information hierarchy. Keep workout names in their own case. */
+.hdr:not(.whdr-bar) h1:not(:has(.brand-lockup)){
+  font-family:var(--hh-display);font-weight:900;letter-spacing:-.045em;
+}
+.hdr:not(.whdr-bar) h1:not(:has(.brand-lockup))::before{
+  content:"";display:inline-block;vertical-align:.045em;
+  width:.15em;height:.64em;margin-inline:.09em .28em;
+  background:var(--hh-sun);transform:skew(-14deg);
+}
+.hdr .sub{color:var(--label-2);line-height:1.35}
+.sect-t,.hh-schedule .lbl2,.hh-schedule .week .lbl{
+  font-weight:750;letter-spacing:.07em;text-transform:uppercase;
+}
+.card .card-head-title,.sect .lrow-t,.ex-row .name{font-weight:650;letter-spacing:-.015em}
+.card .big,.tools-big,.tile .v,.today-row .ttl{
+  font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;
+}
+.setrow .input,.setrow input,.tools-table,.hh-schedule .num{font-variant-numeric:tabular-nums}
+.btn.primary,.btn.tinted{font-weight:750}
+.btn.primary{border-radius:var(--r)}
+.seg:not(.seg-inline){padding-block:3px;background:var(--surface-2);border-radius:12px}
+:root .seg:not(.seg-inline) .seg-sel{
+  background:var(--bg-el);border-radius:10px;box-shadow:none;
+}
+.seg:not(.seg-inline) button.on{color:var(--acc-ink);font-weight:720}
+.seg:not(.seg-inline) button{min-height:36px}
+
+/* Weekly strip and the existing session action form one schedule. */
+.hh-schedule{padding:14px 12px 12px;border-radius:22px}
+.hh-week-label{font-size:var(--fs-body);font-weight:700;color:var(--label)}
+.hh-schedule>.row.between .iconbtn{border-radius:9px;background:var(--surface-2)}
+.hh-schedule .week{gap:3px}
+.hh-schedule .wday{border-radius:11px}
+.hh-schedule .week .lbl{font-size:.69rem}
+.hh-schedule .wday .num{display:grid;place-content:center;height:31px;margin:2px auto;font-weight:700}
+.hh-schedule .wday.today{background:var(--acc-soft)}
+.hh-schedule .wday.today .lbl{color:var(--acc-ink)}
+.hh-schedule .wday.today .num{background:none;color:var(--acc-ink);font-weight:900}
+.hh-schedule .today-row{padding:16px 14px;border-radius:14px;border-inline-start:4px solid var(--hh-sun)}
+.hh-schedule .today-row .ttl{font-size:var(--fs-title3);line-height:1.2}
+.hh-schedule .today-row .lbl2{font-size:.7rem;margin-bottom:3px}
+
+/* Keep the bar's safe area, long-press action and running-state indicator. */
+#tabbar button:not(.start){gap:5px;font-weight:650}
+#tabbar .tab-ic{justify-content:center;width:100%}
+#tabbar .tab-dot{right:calc(50% - 16px)}
+#tabbar .tab-ic::before{
+  content:"";position:absolute;top:-10px;height:3px;width:28px;
+  border-radius:0 0 4px 4px;transform:scaleX(0);background:var(--acc);
+  transition:transform var(--fast) var(--ease);
+}
+#tabbar button.on .tab-ic::before{transform:scaleX(1)}
+#tabbar button.start .cir{width:58px;height:48px;border-radius:16px;box-shadow:0 0 0 5px var(--bg-el)}
+#tabbar button.start:not(.rec) .cir .icn{font-size:1.45rem}
+@media(prefers-reduced-motion:reduce){#tabbar .tab-ic::before{transition:none}}

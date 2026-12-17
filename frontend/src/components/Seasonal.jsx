@@ -10,7 +10,6 @@ import { useTourRunning } from '../lib/tour.js'
    and only through import(). */
 const LOADERS = {
   halloween: () => import('../seasonal/halloween.jsx'),
-  christmas: () => import('../seasonal/christmas.jsx'),
 }
 const mods = {}
 const modOf = id => (mods[id] ||= {

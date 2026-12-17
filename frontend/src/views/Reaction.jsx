@@ -156,7 +156,7 @@ export default function Reaction() {
   return <>
     <div className="hdr">
       <button className="iconbtn" data-back="/tools" onClick={done} aria-label={t('Tools')}><Icon name="chevronLeft" /></button>
-      <div style={{ marginInlineStart: 12 }}><h1>{t('Reaction')}</h1>
+      <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Reaction')}</h1>
         <div className="sub">{t('Visual choice')} · {step === 'setup' ? t('Prototype') : mode === 'practice' ? t('Practice') : t('Assessment')}</div>
       </div>
     </div>

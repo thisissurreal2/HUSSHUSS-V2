@@ -48,6 +48,8 @@ it('repeats interrupted trials and rejects frame stalls and switched input', () 
   block.respond(side, 'keyboard')
   expect(view().phase).toBe('paused')
   block.resume()
+  advance(800)
+  expect(view().phase).toBe('cue')
   stall()
   block.frame()
   expect(view().phase).toBe('paused')
@@ -58,6 +60,36 @@ it('repeats interrupted trials and rejects frame stalls and switched input', () 
   block.resume()
   advance(800)
   expect(view()).toMatchObject({ phase: 'cue', number: 1, side })
+})
+
+it('never interrupts feedback or carries its frame delay into the next measured cue', () => {
+  const { block, advance, view, stall, finish } = run()
+  for (let i = 0; i < TRIALS; i++) {
+    advance(800 + 260)
+    block.respond(view().side, 'keyboard')
+    if (i === TRIALS - 1) break
+    stall()
+    block.frame()
+    expect(view()).toMatchObject({ phase: 'gap', number: i + 1, outcome: 'correct' })
+    advance(460)
+    expect(view().phase).toBe('wait')
+  }
+  expect(finish.mock.calls[0][0]).toMatchObject({ median: 260, iqr: 0, invalid: 0, correct: TRIALS })
+})
+
+it('restarts a stalled wait in full, then pauses if the display cannot keep up', () => {
+  const { block, advance, view, stall } = run()
+  advance(760)
+  stall()
+  block.frame()
+  advance(780)
+  expect(view()).toMatchObject({ phase: 'wait', side: null, number: 1 })
+  advance(20)
+  expect(view().phase).toBe('cue')
+  block.pause()
+  block.resume()
+  for (let i = 0; i < 3; i++) { stall(); block.frame() }
+  expect(view().phase).toBe('paused')
 })
 
 it('never invents a speed or spread and only compares a matching earlier assessment', () => {

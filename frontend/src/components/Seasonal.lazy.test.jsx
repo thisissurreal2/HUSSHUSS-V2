@@ -3,8 +3,8 @@
 // module is not in the main bundle, and it is not even fetched until a theme is on.
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, relative, sep } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -27,9 +27,10 @@ vi.mock('../seasonal/christmas.jsx', () => {
 
 const SRC = join(__dirname, '..')
 const files = (dir, out = []) => {
-  for (const n of readdirSync(dir)) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const n = entry.name
     const p = join(dir, n)
-    if (statSync(p).isDirectory()) { if (n !== 'locales' && n !== 'node_modules') files(p, out) }
+    if (entry.isDirectory()) { if (n !== 'locales' && n !== 'node_modules') files(p, out) }
     else if (/\.(js|jsx)$/.test(n) && !/\.test\./.test(n)) out.push(p)
   }
   return out
@@ -38,11 +39,12 @@ const files = (dir, out = []) => {
 describe('no theme code in the main bundle', () => {
   it.each(['halloween', 'christmas'])('only components/Seasonal.jsx names a theme module, and only through import() (%s)', id => {
     const re = new RegExp('seasonal/' + id + '|seasonal/advent-doors')
-    const naming = files(SRC).filter(f => !f.includes(join('src', 'seasonal') + '/')).filter(f => re.test(readFileSync(f, 'utf8')))
-    expect(naming.map(f => relative(SRC, f))).toEqual([join('components', 'Seasonal.jsx')])
+    const naming = files(SRC).filter(f => !relative(SRC, f).startsWith('seasonal' + sep)).filter(f => re.test(readFileSync(f, 'utf8')))
+    expect(naming.map(f => relative(SRC, f))).toEqual(id === 'christmas' ? [] : [join('components', 'Seasonal.jsx')])
     const text = readFileSync(join(SRC, 'components', 'Seasonal.jsx'), 'utf8')
     expect(text).not.toMatch(new RegExp('^\\s*import[^(]*seasonal/' + id, 'm'))
-    expect(text).toContain(`import('../seasonal/${id}.jsx')`)
+    if (id === 'christmas') expect(text).not.toContain('christmas.jsx')
+    else expect(text).toContain(`import('../seasonal/${id}.jsx')`)
   })
   it('the theme\'s stylesheet comes with its module, not with index.css', () => {
     expect(readFileSync(join(SRC, 'index.css'), 'utf8')).not.toMatch(/hw-|halloween|xm-|christmas/)
@@ -101,7 +103,7 @@ describe('fetched only while a theme shows', () => {
     expect(document.documentElement.dataset.season).toBe('halloween')
   })
 
-  it('December on Auto: the Christmas module, not Halloween\'s', async () => {
+  it('December on Auto loads neither seasonal module', async () => {
     vi.useRealTimers()
     vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true }); vi.setSystemTime(new Date(2026, 11, 5, 12))
     st.S = {}
@@ -112,25 +114,25 @@ describe('fetched only while a theme shows', () => {
     await settle()
     await act(async () => root.render(<><SeasonDeco spot="home-advent" /><SeasonalLayer /></>))
     await settle()
-    expect(st.xmas).toBe(1)
+    expect(st.xmas).toBe(0)
     expect(st.loaded).toBe(before)
-    expect(host.querySelector('.xdeco-home-advent')).not.toBeNull()
-    expect(document.documentElement.dataset.season).toBe('christmas')
+    expect(host.innerHTML).toBe('')
+    expect(document.documentElement.dataset.season).toBeUndefined()
   })
 
-  it('on the workout screen the layer is told whether "Also during workouts" is on', async () => {
+  it('keeps the workout screen clear even with an old forced Christmas setting', async () => {
     vi.useRealTimers()
     vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true }); vi.setSystemTime(new Date(2026, 11, 5, 12))
     const { SeasonalLayer } = await import('./Seasonal.jsx')
     const settle = async () => { for (let i = 0; i < 4; i++) await act(async () => { await new Promise(r => setTimeout(r, 20)) }) }
-    st.S = {}
+    st.S = { seasonal: { christmas: 'on', christmasWorkout: true } }
     await act(async () => root.render(<SeasonalLayer hidden />))
     await settle()
-    expect(host.querySelector('.xlayer.hidden.workout')).not.toBeNull()
+    expect(host.innerHTML).toBe('')
     st.S = { seasonal: { christmasWorkout: false } }
     await act(async () => root.render(<SeasonalLayer hidden key="b" />))
     await settle()
-    expect(host.querySelector('.xlayer.hidden')).not.toBeNull()
+    expect(host.innerHTML).toBe('')
     expect(host.querySelector('.xlayer.workout')).toBeNull()
   })
 
@@ -166,12 +168,12 @@ describe('fetched only while a theme shows', () => {
     expect(st.xmas).toBe(before)
   })
 
-  it('openSeasonal reaches the theme\'s own open()', async () => {
+  it('openSeasonal cannot reach the removed calendar even in December', async () => {
     vi.setSystemTime(new Date(2026, 11, 5, 12))
     st.S = {}
     const { openSeasonal } = await import('./Seasonal.jsx')
-    expect(await openSeasonal('christmas', 'advent')).toBe(true)
-    expect(st.opened).toBe('advent')
+    expect(await openSeasonal('christmas', 'advent')).toBe(false)
+    expect(st.opened).toBeUndefined()
     expect(await openSeasonal('nope', 'advent')).toBe(false)
   })
 })

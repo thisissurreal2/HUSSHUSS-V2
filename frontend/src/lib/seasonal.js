@@ -56,7 +56,9 @@ const md = d => (d.getMonth() + 1) * 100 + d.getDate()
 /** Whether the theme exists on `now` (local): always, or only inside its window when `hidden`. */
 export function available(theme, now = seasonNow()) {
   const th = typeof theme === 'string' ? byId(theme) : theme
-  if (!th) return false
+  // HUSSHUSS keeps old seasonal preferences and rewards readable, but never
+  // activates Christmas artwork, settings or colour overrides.
+  if (!th || th.id === 'christmas') return false
   return !th.hidden || inSeason(th, now)
 }
 
